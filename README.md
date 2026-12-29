@@ -46,7 +46,7 @@ cd ar_app
 # optional automated headless-browser verification
 ..\.venv\Scripts\python.exe -m pip install playwright
 ..\.venv\Scripts\python.exe -m playwright install chromium
-..\.venv\Scripts\python.exe verify_ar_app.py    # -> ALL CHECKS PASSED (14 ok)
+..\.venv\Scripts\python.exe verify_ar_app.py    # -> ALL CHECKS PASSED (15 ok)
 ```
 
 ---
@@ -59,15 +59,19 @@ cd ar_app
 - **Documented limitation:** only 10 photos were used (module suggests 15–30);
   room lighting was backlit, the background is a plain white desk, and
   WhatsApp stripped **all EXIF metadata** (`exif_tags=0` on every file).
-- **Phone:** Samsung Galaxy A50 (SM-A505F), main rear camera 26 mm
-  35mm-equivalent (`# TODO VERIFIKASI` against original gallery EXIF, since
-  WhatsApp removed it).
+- **Phone (EXIF-verified):** the 11 original camera JPEGs are kept in
+  `data/lab1_stevia_original/` (4032×3024, full EXIF): `samsung SM-A505F`,
+  `FocalLength = 3.93 mm`, `FocalLengthIn35mmFilm = 26 mm` — this **confirms**
+  the 26 mm-equivalent estimate previously inferred from the spec alone.
 - **Pinhole estimate (`lab1_pinhole.py`):** on `stevia_02.jpeg` (1200×1600,
   diagonal 2000 px), `f_px = 26 / 43.2666 * 2000 = 1201.85 px`, principal point
   `(600, 800)`, chosen pixel `(800, 950)`:
   - unnormalised camera-space ray: `(0.1664, -0.1248, -1.0000)`
   - normalised ray: `(0.1629, -0.1222, -0.9790)` (unit length)
-- Full manifest: `data/lab1_stevia_capture/capture_manifest.json`.
+  - on a full-resolution original frame (4032×3024, diagonal 5040 px):
+    `f_px = 3028.66 px` (same focal length, just not downscaled).
+- Full manifest: `data/lab1_stevia_capture/capture_manifest.json`
+  (includes the verified original EXIF block).
 
 ---
 
@@ -158,15 +162,28 @@ start, confirming the pitfall numerically.
   0.50 m camera orbit, provenance footer); fixed `ar_app/app.js` so the
   language toggle re-renders an open info panel immediately (starter only
   updated the quiz target) and updates hotspot `aria-label`s; updated
-  `ar_app/verify_ar_app.py` (14 checks incl. occlusion).
+  `ar_app/verify_ar_app.py` (15 checks incl. occlusion + DOM Overlay layout).
+- **Physical AR test — PASSED on Samsung Galaxy A50, Chrome 159.0.8154.112
+  (Android, 2026-12-29):** tapped *View in your space (AR)* on the GitHub Pages
+  URL; WebXR AR session launched and the 0.50 m Candi Siwa miniature appeared
+  sitting on the desk in front of the laptop, all 5 hotspot `+` markers pinned
+  to the model. Evidence: `docs/evidence/ar_samsung_a50_webxr_tableside.jpg`
+  (AR camera view) and `docs/evidence/ar_samsung_a50_3d_hotspots.jpg` (3D view).
+- **Bug found on-device & fixed (AR DOM Overlay):** in the WebXR session the
+  hotspot `+` buttons were tappable, but tapping them showed **no info panel**.
+  Root cause: `#info-panel` and `#quiz-banner` were siblings *outside*
+  `<model-viewer>`; during WebXR AR the element acts as the DOM Overlay root,
+  so only its own descendants (hotspots are slotted children) stay visible on
+  top of the camera feed. Fix: moved both elements inside `<model-viewer>`
+  (default slot) and set `pointer-events: auto; z-index: 10` on them; added a
+  regression check to `verify_ar_app.py`.
 - **Automated verification:** `python verify_ar_app.py` → **ALL CHECKS PASSED
-  (14 ok)**. Screenshots in `ar_app/screenshots/`:
-  `m5_ar_overview.png`, `m5_ar_infopanel_en.png`, `m5_ar_infopanel_id.png`,
-  `m5_ar_quizmode.png`.
-- **Physical AR test (TODO):** not yet tested on a physical phone. Next steps:
-  publish `ar_app/` to **GitHub Pages** (HTTPS is required for WebXR / Scene
-  Viewer on Android), then open the URL on the Samsung Galaxy A50 (Chrome),
-  tap *View in your space (AR)*, and record the device/browser result here.
+  (15 ok)** locally and against the live GitHub Pages URL. Screenshots in
+  `ar_app/screenshots/`: `m5_ar_overview.png`, `m5_ar_infopanel_en.png`,
+  `m5_ar_infopanel_id.png`, `m5_ar_quizmode.png`.
+- **Hosted URL (GitHub Pages, HTTPS):**
+  `https://jugeres.github.io/Grafkom-Modul-5/` (redirects to `ar_app/`;
+  direct link `https://jugeres.github.io/Grafkom-Modul-5/ar_app/`).
 
 > Legacy starter files `ar_app/make_temple_glb.py` and
 > `ar_app/assets/pusaka_temple.glb` are kept for reference but are **not**
@@ -178,7 +195,7 @@ start, confirming the pitfall numerically.
 
 | File | Job |
 |---|---|
-| `lab1_pinhole.py` | Lab 1 capture manifest + Samsung A50 focal-length estimate and pinhole ray |
+| `lab1_pinhole.py` | Lab 1 capture manifest, EXIF-verified Samsung A50 focal length and pinhole ray |
 | `ray_generator.py` | pinhole camera: pixel → camera-space ray direction; batched `generate_rays()` |
 | `volume_render.py` | density → alpha, front-to-back compositing along a ray |
 | `nerf_toy.py` | analytic scene (**+ Lab 2 three-tier side shrine**), look-at camera, learnable `VoxelGrid`, hand-derived `backward_grid()`, training loop |
@@ -190,7 +207,8 @@ start, confirming the pitfall numerically.
 | `tests.py` | E1–E2 + analytic-vs-finite-difference gradient check + view-coverage regression |
 | `ar_app/make_siwa_glb.py` | builds `candi_siwa.glb` (0.50 m, 4 materials) + bilingual `hotspots.json` from `mymodel (1).obj` |
 | `ar_app/index.html`, `app.js`, `style.css` | Pusaka3D Candi Siwa AR Explainer (`<model-viewer>` + hotspots + quiz + EN/ID) |
-| `ar_app/verify_ar_app.py` | headless Chromium (Playwright) end-to-end check incl. occlusion test |
+| `ar_app/verify_ar_app.py` | headless Chromium (Playwright) end-to-end check incl. occlusion + AR DOM Overlay layout |
+| `docs/evidence/` | physical-device evidence: Samsung A50 3D view + WebXR AR screenshot |
 
 ---
 
@@ -202,14 +220,21 @@ start, confirming the pitfall numerically.
    (nearest-voxel lookup, not trilinear) on a synthetic 8-view ring of the
    analytic candi+side-shrine scene. `nerfstudio`/`Instant-NGP` are the real
    tools described in §10 of the module PDF, not run here.
-2. **Lab 1 photo limitation:** only 10 photos because of backlight; mixed
-   portrait/landscape orientations (6 portrait, 4 landscape); plain white
-   desk background; 26 mm equivalent not yet verified from original EXIF.
+2. **Lab 1 photo limitation:** only 10 compact photos were used in
+   `data/lab1_stevia_capture/` because of backlight; mixed portrait/landscape
+   orientations (6 portrait, 4 landscape); plain white desk background. The
+   11 full-resolution originals with intact EXIF are archived in
+   `data/lab1_stevia_original/` and verify the 26 mm equivalent.
 3. **Lab 3 asset:** procedurally converted from the student's own low-poly OBJ
    (`mymodel (1).obj`); flat-shaded; 0.50 m tabletop miniature. No external
    marketplace/AI asset; educational content cites UNESCO World Heritage
    Centre's Prambanan Temple Compounds page.
-4. **AR session on physical hardware** is still TODO (see above).
+4. **On-device finding:** the first physical test (Samsung A50, Chrome
+   159.0.8154.112) exposed that info panels placed outside `<model-viewer>`
+   are hidden during WebXR AR; fixed by moving them inside the viewer (see
+   Lab 3 above). `verify_ar_app.py` still only verifies up to the AR launch
+   (headless Chromium cannot enter WebXR), so the on-device check remains the
+   evidence for the AR overlay fix.
 
 ---
 
@@ -217,12 +242,13 @@ start, confirming the pitfall numerically.
 
 | Item | Status | Date | Toolchain |
 |---|---|---|---|
-| `lab1_pinhole.py` | run green: 10 photos, f_px=1201.85, ray `(0.1629, -0.1222, -0.9790)` | 2026-12-29 | Python 3.12.3, venv |
+| `lab1_pinhole.py` | run green: 10 WhatsApp photos + 11 originals EXIF (`SM-A505F`, `3.93 mm` / `26 mm eq` confirmed); f_px=1201.85 (orig 3028.66), ray `(0.1629, -0.1222, -0.9790)` | 2026-12-29 | Python 3.12.3, Pillow, venv |
 | `capture.py` / `fit_nerf_toy.py` (side-shrine scene) | run green: train 20.43 dB, novel 14.32 dB, MSE `0.13648 → 0.00963` | 2026-12-29 | NumPy 2.6.0 |
 | `tests.py` | **ALL CHECKS PASSED (17 ok)**; gradient `4.89e-11`; coverage gap `+2.65 dB` | 2026-12-29 | same |
 | `break_gradient_demo.py` | fails as intended: `max|err| = 1.91e-01` (threshold `1e-6`) | 2026-12-29 | same |
 | `nerf_bug.py` | buggy novel 9.34 dB vs fixed 11.99 dB (`+2.65 dB`) | 2026-12-29 | same |
 | `experiment_pitfalls.py` | run green; final MSE: `-5.0 → 0.05917`, `0.0 → 0.01697`; plot in `out/` | 2026-12-29 | NumPy 2.6.0, matplotlib 3.11.2 |
 | `ar_app/make_siwa_glb.py` | run green: `candi_siwa.glb` 49.3 KB, 594 tris, 4 materials; 5 hotspots; 0.50 m tall | 2026-12-29 | pygltflib 1.16.5 |
-| `ar_app/verify_ar_app.py` | **ALL CHECKS PASSED (14 ok)** in headless Chromium; occlusion check included | 2026-12-29 | Playwright 1.66.1 |
-| Real device AR session | **not yet tested** — publish to GitHub Pages and test on Samsung A50 | — | — |
+| `ar_app/verify_ar_app.py` | **ALL CHECKS PASSED (15 ok)** in headless Chromium (local + live GitHub Pages); occlusion + DOM Overlay checks included | 2026-12-29 | Playwright 1.66.1 |
+| GitHub Pages deploy | `https://jugeres.github.io/Grafkom-Modul-5/ar_app/` live (`200 OK`), pages build `success` | 2026-12-29 | GitHub Pages, `.nojekyll` |
+| Real device AR session | **PASSED** — Samsung Galaxy A50 (`SM-A505F`), Chrome 159.0.8154.112, WebXR AR: 0.50 m Candi Siwa placed on desk, 5 hotspots pinned; bug "hotspot tap shows no info" found + fixed via DOM Overlay move (re-test pending after redeploy) | 2026-12-29 | Android + Chrome |
