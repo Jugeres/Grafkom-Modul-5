@@ -1,85 +1,86 @@
 {
-  "model": "pusaka_temple.glb",
-  "_comment": "Generic Hindu-Buddhist candi cosmology (kaki/tubuh/atap = Bhurloka/Bhuvarloka/Svarloka; finial = Mount Meru) -- not a claim about any specific named real-world site.",
+  "model": "candi_siwa.glb",
+  "scale_m_per_unit": 0.328947,
+  "model_height_m": 0.5,
+  "provenance": "Converted from mymodel (1).obj -- Candi Siwa (Prambanan) low-poly blockout, authored by Afzal (Module 3/4 course work). Procedurally converted and flat-shaded by make_siwa_glb.py; no external/downloaded asset was used.",
+  "sources": [
+    "Model geometry/metadata: mymodel (1).obj header ('Candi Siwa (Prambanan) low-poly blockout - make_siwa.py'; 1 unit = 30.92 m; tinggi 47 m; lebar 34 m).",
+    "Educational background: UNESCO World Heritage Centre -- Prambanan Temple Compounds (whc.unesco.org/en/list/642/), accessed for general temple facts."
+  ],
   "hotspots": [
     {
       "id": "base",
-      "part": "base",
       "position": [
-        0.12,
-        0.04,
-        0.12
-      ],
-      "normal": [
-        0.71,
-        0.0,
-        0.71
-      ],
-      "name_en": "Base (kaki candi)",
-      "name_id": "Kaki Candi",
-      "text_en": "The lowest tier represents Bhurloka, the world of ordinary human life, in the three-part cosmology many Hindu-Buddhist candi in Java and Bali follow. It is also the structural foundation carrying the whole building's weight.",
-      "text_id": "Tingkat terbawah melambangkan Bhurloka, alam kehidupan manusia biasa, dalam kosmologi tiga tingkat yang dianut banyak candi Hindu-Buddha di Jawa dan Bali. Bagian ini juga menjadi fondasi struktural yang menopang seluruh bangunan."
-    },
-    {
-      "id": "body",
-      "part": "body",
-      "position": [
-        0.09,
-        0.12,
-        0.09
-      ],
-      "normal": [
-        0.71,
-        0.0,
-        0.71
-      ],
-      "name_en": "Body (tubuh candi)",
-      "name_id": "Tubuh Candi",
-      "text_en": "The body represents Bhuvarloka, the middle realm. In a real candi this section usually holds the inner chamber (garbhagriha) where a statue of a deity was placed.",
-      "text_id": "Tubuh candi melambangkan Bhuvarloka, alam pertengahan. Pada candi sesungguhnya, bagian ini biasanya menyimpan bilik utama (garbhagriha) tempat arca dewa diletakkan."
-    },
-    {
-      "id": "relief",
-      "part": "relief",
-      "position": [
-        0.05,
-        0.12,
-        0.094
+        0.07237,
+        0.04276,
+        0.16639
       ],
       "normal": [
         0.0,
         0.0,
         1.0
       ],
-      "name_en": "Relief panel",
-      "name_id": "Panel Relief",
-      "text_en": "Real candi walls are often carved with narrative reliefs -- story panels meant to be 'read' by walking around the building, teaching religious epics to visitors who could not read.",
-      "text_id": "Dinding candi asli sering dipahat relief naratif -- panel cerita yang dimaksudkan untuk 'dibaca' sambil mengelilingi bangunan, mengajarkan kisah keagamaan kepada pengunjung yang tidak bisa membaca."
+      "name_en": "Base (kaki candi)",
+      "name_id": "Kaki Candi",
+      "text_en": "The broad, stepped foundation represents Bhurloka, the earthly realm. In the real Candi Siwa at Prambanan this stone platform is about 34 m wide and lifts the shrine above the courtyard.",
+      "text_id": "Fondasi bertingkat yang lebar ini melambangkan Bhurloka, alam duniawi. Pada Candi Siwa di Prambanan, platform batu ini selebar sekitar 34 m dan mengangkat bangunan suci di atas halaman candi."
+    },
+    {
+      "id": "penampil",
+      "position": [
+        0.0,
+        0.13158,
+        0.14831
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name_en": "Stairs & projecting porch (penampil)",
+      "name_id": "Tangga & Penampil",
+      "text_en": "A projecting porch (penampil) and stairway lead up to the shrine on each side. This low-poly blockout models all four projections symmetrically, capturing the temple's compact, four-sided plan.",
+      "text_id": "Penampil dan tangga menuju teras terdapat pada keempat sisi candi. Blockout low-poly ini memodelkan keempat penampil secara simetris, menggambarkan denah candi yang ringkas dan bersisi empat."
+    },
+    {
+      "id": "body",
+      "position": [
+        0.09724,
+        0.13816,
+        0.05592
+      ],
+      "normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "name_en": "Main body (tubuh candi / garbhagriha)",
+      "name_id": "Tubuh Candi (Garbhagriha)",
+      "text_en": "The square body represents Bhuvarloka, the middle realm. Inside the real Candi Siwa is the garbhagriha (inner chamber) that houses a statue of Shiva, while the outer walls carry carved reliefs.",
+      "text_id": "Tubuh candi yang berbentuk bujur sangkar melambangkan Bhuvarloka, alam pertengahan. Di dalam Candi Siwa terdapat garbhagriha (bilik utama) tempat arca Siwa, sedangkan dinding luarnya dihiasi relief pahatan."
     },
     {
       "id": "roof",
-      "part": "roof",
       "position": [
-        0.045,
-        0.27,
-        0.045
+        0.04605,
+        0.25329,
+        0.09086
       ],
       "normal": [
-        0.71,
         0.0,
-        0.71
+        0.0,
+        1.0
       ],
-      "name_en": "Roof (atap)",
-      "name_id": "Atap",
-      "text_en": "The tiered roof represents Svarloka, the heavens. Each receding tier steps the building visually toward the sky, toward the finial at its peak.",
-      "text_id": "Atap bertingkat melambangkan Svarloka, alam para dewa. Setiap tingkat yang mengecil membawa bangunan secara visual naik menuju langit, menuju puncak di ujungnya."
+      "name_en": "Tiered roof (atap bertingkat)",
+      "name_id": "Atap Bertingkat",
+      "text_en": "The receding tiered roof represents Svarloka, the realm of the gods. Rows of small corner stupas (ratna) crown each level and guide the eye upward toward the summit.",
+      "text_id": "Atap bertingkat yang makin mengecil melambangkan Svarloka, alam para dewa. Barisan stupa kecil (ratna) di setiap sudut tingkat menuntun pandangan ke arah puncak bangunan."
     },
     {
       "id": "stupa",
-      "part": "stupa",
       "position": [
         0.0,
-        0.42,
+        0.5015,
         0.0
       ],
       "normal": [
@@ -87,10 +88,10 @@
         1.0,
         0.0
       ],
-      "name_en": "Finial (stupa / puncak)",
-      "name_id": "Puncak / Stupa",
-      "text_en": "The finial crowns the temple and, in Hindu-Buddhist cosmology, represents the peak of Mount Meru -- the mythical cosmic mountain the entire candi is a model of.",
-      "text_id": "Puncak menahkotai candi dan, dalam kosmologi Hindu-Buddha, melambangkan puncak Gunung Meru -- gunung kosmis mitologis yang direpresentasikan oleh seluruh bangunan candi."
+      "name_en": "Crown finial (ratna)",
+      "name_id": "Ratna Puncak",
+      "text_en": "The tall finial crowns the temple's vertical axis. In the real Candi Siwa at Prambanan, the whole structure rises about 47 m above the ground -- the tallest of the Prambanan temple compounds.",
+      "text_id": "Ratna puncak menuntaskan sumbu vertikal candi. Pada Candi Siwa di Prambanan, keseluruhan bangunan menjulang sekitar 47 m di atas tanah -- yang tertinggi di kompleks Candi Prambanan."
     }
   ]
 }

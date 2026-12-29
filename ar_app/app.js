@@ -1,4 +1,4 @@
-// Pusaka3D AR Explainer -- Module 5.
+// Pusaka3D -- Candi Siwa (Prambanan) AR Explainer -- Module 5.
 // Loads assets/hotspots.json, injects <model-viewer> hotspot slots, and
 // drives the info panel, language toggle, and a simple "quiz mode" that
 // turns the hotspots into a tap-the-right-part game. Vanilla JS, no
@@ -24,18 +24,39 @@
   let hotspots = [];
   let quizTarget = null;
   let quizScore = { correct: 0, attempts: 0 };
+  // What the info panel is currently showing, so a language toggle can
+  // re-render the open panel text in the new language.
+  let openInfo = null;      // { hotspot, kind: "browse" | "correct" | "wrong", target }
 
   function t(hotspot, field) {
     return hotspot[`${field}_${lang}`];
   }
 
+  function renderInfo() {
+    if (!openInfo) return;
+    const { hotspot, kind, target } = openInfo;
+    if (kind === "browse") {
+      infoTitle.textContent = t(hotspot, "name");
+      infoText.textContent = t(hotspot, "text");
+    } else if (kind === "correct") {
+      infoTitle.textContent = "Correct! / Benar!";
+      infoText.textContent = `${t(hotspot, "name")} -- ${t(hotspot, "text")}`;
+    } else {
+      infoTitle.textContent = "Not quite / Belum tepat";
+      infoText.textContent = lang === "en"
+        ? `That was the ${t(hotspot, "name")}. Looking for the ${t(target, "name")}.`
+        : `Itu adalah ${t(hotspot, "name")}. Yang dicari adalah ${t(target, "name")}.`;
+    }
+  }
+
   function showInfo(hotspot) {
-    infoTitle.textContent = t(hotspot, "name");
-    infoText.textContent = t(hotspot, "text");
+    openInfo = { hotspot, kind: "browse", target: null };
+    renderInfo();
     infoPanel.hidden = false;
   }
 
   function hideInfo() {
+    openInfo = null;
     infoPanel.hidden = true;
   }
 
@@ -53,16 +74,14 @@
       return;
     }
     quizScore.attempts += 1;
-    if (hotspot.id === quizTarget.id) {
+    const target = quizTarget;
+    if (hotspot.id === target.id) {
       quizScore.correct += 1;
-      infoTitle.textContent = `Correct! / Benar!`;
-      infoText.textContent = `${t(hotspot, "name")} -- ${t(hotspot, "text")}`;
+      openInfo = { hotspot, kind: "correct", target };
     } else {
-      infoTitle.textContent = `Not quite / Belum tepat`;
-      infoText.textContent = lang === "en"
-        ? `That was the ${t(hotspot, "name")}. Looking for the ${t(quizTarget, "name")}.`
-        : `Itu adalah ${t(hotspot, "name")}. Yang dicari adalah ${t(quizTarget, "name")}.`;
+      openInfo = { hotspot, kind: "wrong", target };
     }
+    renderInfo();
     infoPanel.hidden = false;
     pickNewQuizTarget();
   }
@@ -75,15 +94,6 @@
     button.dataset.normal = hotspot.normal.join(" ");
     button.textContent = "+";
     button.setAttribute("aria-label", hotspot.name_en);
-
-    const label = document.createElement("div");
-    label.className = "hotspot-annotation";
-    label.slot = `hotspot-${hotspot.id}`; // model-viewer also supports a second slotted annotation
-    label.dataset.position = hotspot.position.join(" ");
-    label.dataset.normal = hotspot.normal.join(" ");
-    label.textContent = hotspot.name_en;
-    label.hidden = true; // shown only via CSS ::after in a richer build; kept simple here
-
     button.addEventListener("click", () => handleHotspotClick(hotspot));
     return button;
   }
@@ -99,17 +109,19 @@
         pickNewQuizTarget();
       })
       .catch((err) => {
-        console.error("Could not load hotspots.json -- run make_temple_glb.py first.", err);
+        console.error("Could not load hotspots.json -- run make_siwa_glb.py first.", err);
       });
   }
 
   langToggle.addEventListener("click", () => {
     lang = lang === "en" ? "id" : "en";
     langToggle.textContent = lang === "en" ? "EN / ID" : "ID / EN";
-    if (!infoPanel.hidden && quizTarget) {
-      // refresh any open panel text in the new language
-      quizTargetEl.textContent = t(quizTarget, "name");
-    }
+    if (quizTarget) quizTargetEl.textContent = t(quizTarget, "name");
+    if (!infoPanel.hidden) renderInfo();
+    hotspots.forEach((hotspot) => {
+      const btn = viewer.querySelector(`button[slot="hotspot-${hotspot.id}"]`);
+      if (btn) btn.setAttribute("aria-label", t(hotspot, "name"));
+    });
   });
 
   quizToggle.addEventListener("click", () => {
