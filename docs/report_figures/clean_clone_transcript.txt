@@ -1,0 +1,104 @@
+Clean-clone transcript — Module 5 — 2026-12-29
+Host: Windows laptop, PowerShell; Python 3.12.3
+Clone source: https://github.com/Jugeres/Grafkom-Modul-5.git (commit 0ca715f)
+
+> git clone https://github.com/Jugeres/Grafkom-Modul-5.git repo
+Cloning into 'repo'...
+CLONE_EXIT=0  COMMIT=0ca715f
+
+> python -m venv .venv
+> .venv\Scripts\python.exe -m pip install -r requirements.txt
+PIP_EXIT=0
+
+> .venv\Scripts\python.exe lab1_pinhole.py
+Lab 1 capture (WhatsApp, EXIF stripped): 10 photos in ...\repo\data\lab1_stevia_capture
+  stevia_01.jpeg  1200x1600  portrait  exif_tags=0
+  stevia_02.jpeg  1200x1600  portrait  exif_tags=0
+  stevia_03.jpeg  1200x1600  portrait  exif_tags=0
+  stevia_04.jpeg  1600x1200  landscape  exif_tags=0
+  stevia_05.jpeg  1200x1600  portrait  exif_tags=0
+  stevia_06.jpeg  1600x1200  landscape  exif_tags=0
+  stevia_07.jpeg  1600x1200  landscape  exif_tags=0
+  stevia_08.jpeg  1600x1200  landscape  exif_tags=0
+  stevia_09.jpeg  1200x1600  portrait  exif_tags=0
+  stevia_10.jpeg  1200x1600  portrait  exif_tags=0
+
+Lab 1 originals (full EXIF): 11 photos in ...\repo\data\lab1_stevia_original
+  20261229_104645.jpg  4032x3024  orient_tag=6.0  samsung SM-A505F  f=3.93 mm (26.0 mm eq)
+  20261229_104659.jpg  4032x3024  orient_tag=8.0  samsung SM-A505F  f=3.93 mm (26.0 mm eq)
+  20261229_104705.jpg  4032x3024  orient_tag=8.0  samsung SM-A505F  f=3.93 mm (26.0 mm eq)
+  20261229_104712.jpg  4032x3024  orient_tag=8.0  samsung SM-A505F  f=3.93 mm (26.0 mm eq)
+  20261229_104715.jpg  4032x3024  orient_tag=3.0  samsung SM-A505F  f=3.93 mm (26.0 mm eq)
+  20261229_104719.jpg  4032x3024  orient_tag=3.0  samsung SM-A505F  f=3.93 mm (26.0 mm eq)
+  20261229_104721.jpg  4032x3024  orient_tag=3.0  samsung SM-A505F  f=3.93 mm (26.0 mm eq)
+  20261229_104724.jpg  4032x3024  orient_tag=3.0  samsung SM-A505F  f=3.93 mm (26.0 mm eq)
+  20261229_104727.jpg  4032x3024  orient_tag=3.0  samsung SM-A505F  f=3.93 mm (26.0 mm eq)
+  20261229_104734.jpg  4032x3024  orient_tag=6.0  samsung SM-A505F  f=3.93 mm (26.0 mm eq)
+  20261229_104741.jpg  4032x3024  orient_tag=6.0  samsung SM-A505F  f=3.93 mm (26.0 mm eq)
+
+Samsung Galaxy A50 pinhole estimate (EXIF-verified)
+  device = SM-A505F, native FocalLength = 3.93 mm, FocalLengthIn35mmFilm = 26.0 mm
+  image = stevia_02.jpeg (1200x1600), diagonal = 2000.0 px
+  f_px = 1201.85 px, principal point = (600.0, 800.0)
+  original frame 4032x3024: diagonal = 5040.0 px, f_px = 3028.66 px
+  pixel (u,v) = (800, 950)
+  unnormalised camera-space direction = (0.1664, -0.1248, -1.0000)
+  normalised direction                = (0.1629, -0.1222, -0.9790)
+  ||normalised|| = 1.000000
+
+> .venv\Scripts\python.exe ar_app\make_siwa_glb.py
+source: ...\repo\mymodel (1).obj (409 vertices, 594 triangles)
+scale: 0.328947 m/unit -> 0.50 m high, 0.447 m wide
+wrote ...\repo\ar_app\assets\candi_siwa.glb (49.3 KB, 594 triangles)
+wrote ...\repo\ar_app\assets\hotspots.json (5 hotspots)
+
+> .venv\Scripts\python.exe tests.py
+[ok] E1 pinhole ray, camera-space (unnormalised) (0.8): got=np.float64(0.8) want=0.8
+[ok] E1 pinhole ray, camera-space (unnormalised) (0.0): got=np.float64(-0.0) want=0.0
+[ok] E1 pinhole ray, camera-space (unnormalised) (-1.0): got=np.float64(-1.0) want=-1.0
+[ok] E1 pinhole ray, normalised (0.625): got=np.float64(0.6246950475544243) want=0.625
+[ok] E1 pinhole ray, normalised (0.0): got=np.float64(-0.0) want=0.0
+[ok] E1 pinhole ray, normalised (-0.781): got=np.float64(-0.7808688094430303) want=-0.781
+[ok] E1 normalised ray has unit length: got=0.9999999999999999 want=1.0
+[ok] E2 volume-render weights (0.5): got=np.float64(0.5) want=0.5
+[ok] E2 volume-render weights (0.25): got=np.float64(0.25) want=0.25
+[ok] E2 volume-render weights (0.25): got=np.float64(0.25) want=0.25
+[ok] E2 background weight: got=np.float64(0.0) want=0.0
+[ok] E2 weights + background sum to 1: got=1.0 want=1.0
+[ok] E2 final pixel colour (0.5): got=np.float64(0.5) want=0.5
+[ok] E2 final pixel colour (0.25): got=np.float64(0.25) want=0.25
+[ok] E2 final pixel colour (0.25): got=np.float64(0.25) want=0.25
+[ok] analytic vs finite-difference gradient, max|err| = 4.89e-11
+[ok] 8-view vs 2-view novel-view PSNR gap = 2.65 dB (want > 1.0 dB)
+
+ALL CHECKS PASSED (17 ok)
+
+> .venv\Scripts\python.exe capture.py
+wrote 8 views to ...\repo\data\pusaka_capture
+  view_000.ppm  angle=  0 deg  pos=[3.0, 1.0, 0.0]
+  view_045.ppm  angle= 45 deg  pos=[2.121, 1.0, 2.121]
+  view_090.ppm  angle= 90 deg  pos=[0.0, 1.0, 3.0]
+  view_135.ppm  angle=135 deg  pos=[-2.121, 1.0, 2.121]
+  view_180.ppm  angle=180 deg  pos=[-3.0, 1.0, 0.0]
+  view_225.ppm  angle=225 deg  pos=[-2.121, 1.0, -2.121]
+  view_270.ppm  angle=270 deg  pos=[-0.0, 1.0, -3.0]
+  view_315.ppm  angle=315 deg  pos=[2.121, 1.0, -2.121]
+
+> .venv\Scripts\python.exe fit_nerf_toy.py
+Training a 12^3 voxel grid on 8 views (20x16 px, 32 samples/ray), lr=100.0, 800 iters ...
+  iter    0   train MSE = 0.13648
+  iter  200   train MSE = 0.02129
+  iter  400   train MSE = 0.01436
+  iter  600   train MSE = 0.01134
+  iter  799   train MSE = 0.00963
+mean training-view PSNR = 20.43 dB
+held-out novel view (22.5 deg, between two training views): PSNR = 14.32 dB
+wrote out/novel_view_target.ppm, out/novel_view_predicted.ppm, out/novel_view_diff_x4.ppm
+
+> .venv\Scripts\python.exe -m http.server 8743   (started in repo\ar_app)
+> Invoke-WebRequest http://localhost:8743/index.html
+HTTP 200  content-length=3409  contains_Candi_Siwa=True
+
+Note: ar_app/verify_ar_app.py (Playwright, optional dependency) also passed
+15/15 checks against both http://localhost:8743 and the live GitHub Pages
+URL https://jugeres.github.io/Grafkom-Modul-5/ar_app/.

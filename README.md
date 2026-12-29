@@ -240,6 +240,8 @@ start, confirming the pitfall numerically.
 
 ## Verified
 
+**Verified (2026-12-29, Windows + Python 3.12.3 + NumPy 2.6.0):** fresh clone of `https://github.com/Jugeres/Grafkom-Modul-5` (commit `0ca715f`) → `pip install -r requirements.txt` → `python lab1_pinhole.py` → `python ar_app/make_siwa_glb.py` → `python tests.py` **ALL CHECKS PASSED (17 ok)** → `python -m http.server 8743` serves the app (`HTTP 200`); `verify_ar_app.py` **15/15** locally and on the live GitHub Pages URL; physical WebXR AR **PASSED on a Samsung Galaxy A50 (`SM-A505F`), Chrome 159.0.8154.112**, including hotspot info panel in AR (`docs/evidence/ar_samsung_a50_webxr_infopanel.jpg`).
+
 | Item | Status | Date | Toolchain |
 |---|---|---|---|
 | `lab1_pinhole.py` | run green: 10 WhatsApp photos + 11 originals EXIF (`SM-A505F`, `3.93 mm` / `26 mm eq` confirmed); f_px=1201.85 (orig 3028.66), ray `(0.1629, -0.1222, -0.9790)` | 2026-12-29 | Python 3.12.3, Pillow, venv |
@@ -251,4 +253,4 @@ start, confirming the pitfall numerically.
 | `ar_app/make_siwa_glb.py` | run green: `candi_siwa.glb` 49.3 KB, 594 tris, 4 materials; 5 hotspots; 0.50 m tall | 2026-12-29 | pygltflib 1.16.5 |
 | `ar_app/verify_ar_app.py` | **ALL CHECKS PASSED (15 ok)** in headless Chromium (local + live GitHub Pages); occlusion + DOM Overlay checks included | 2026-12-29 | Playwright 1.66.1 |
 | GitHub Pages deploy | `https://jugeres.github.io/Grafkom-Modul-5/ar_app/` live (`200 OK`), pages build `success` | 2026-12-29 | GitHub Pages, `.nojekyll` |
-| Real device AR session | **PASSED** — Samsung Galaxy A50 (`SM-A505F`), Chrome 159.0.8154.112, WebXR AR: 0.50 m Candi Siwa placed on desk, 5 hotspots pinned; bug "hotspot tap shows no info" found + fixed via DOM Overlay move (re-test pending after redeploy) | 2026-12-29 | Android + Chrome |
+| Real device AR session | **PASSED (re-tested after redeploy)** — Samsung Galaxy A50 (`SM-A505F`), Chrome 159.0.8154.112, WebXR AR on GitHub Pages: 0.50 m Candi Siwa placed on desk, 5 hotspots pinned, tapping a hotspot now shows the info panel inside AR. Evidence: `docs/evidence/ar_samsung_a50_webxr_infopanel.jpg` (info panel inside AR), `ar_samsung_a50_webxr_tableside.jpg` (AR camera view), `ar_samsung_a50_3d_hotspots.jpg` (3D view). Bug "hotspot tap shows no info" found on-device, fixed by moving panels inside `<model-viewer>` (DOM Overlay) | 2026-12-29 | Android + Chrome |
