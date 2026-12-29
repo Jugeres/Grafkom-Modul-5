@@ -120,6 +120,10 @@ model-viewer {
   border-radius: 12px;
   padding: 1rem 1.2rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  /* Inside <model-viewer>'s default slot, inherited pointer-events is none;
+     re-enable so the panel + close button stay tappable in AR DOM Overlay too. */
+  pointer-events: auto;
+  z-index: 10;
 }
 
 .info-panel h2 {
@@ -158,6 +162,8 @@ model-viewer {
   display: flex;
   gap: 1rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  pointer-events: auto;
+  z-index: 10;
 }
 
 .footer {

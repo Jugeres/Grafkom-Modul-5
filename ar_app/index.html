@@ -46,18 +46,23 @@
 
       <!-- Hotspot buttons are injected here by app.js from assets/hotspots.json,
            using model-viewer's data-position / data-normal hotspot slots. -->
+
+      <!-- Info panel + quiz banner live INSIDE <model-viewer> on purpose: during
+           a WebXR AR session the element becomes the DOM Overlay root, so only
+           its own descendant slots stay visible on top of the camera feed.
+           Sibling elements outside it are hidden by the browser in AR mode. -->
+      <aside id="info-panel" class="info-panel" hidden>
+        <button id="info-close" class="info-close" aria-label="Close">&times;</button>
+        <h2 id="info-title"></h2>
+        <p id="info-text"></p>
+      </aside>
+
+      <div id="quiz-banner" class="quiz-banner" hidden>
+        <span id="quiz-prompt">Tap the part named: <strong id="quiz-target"></strong></span>
+        <span id="quiz-score"></span>
+      </div>
     </model-viewer>
 
-    <aside id="info-panel" class="info-panel" hidden>
-      <button id="info-close" class="info-close" aria-label="Close">&times;</button>
-      <h2 id="info-title"></h2>
-      <p id="info-text"></p>
-    </aside>
-
-    <div id="quiz-banner" class="quiz-banner" hidden>
-      <span id="quiz-prompt">Tap the part named: <strong id="quiz-target"></strong></span>
-      <span id="quiz-score"></span>
-    </div>
   </main>
 
   <footer class="footer">

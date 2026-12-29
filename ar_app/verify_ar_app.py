@@ -76,6 +76,27 @@ def main():
         hotspot_count = page.evaluate("document.querySelectorAll('.hotspot').length")
         check(f"5 hotspots injected from hotspots.json (found {hotspot_count})", hotspot_count == 5)
         check("AR launch button present", page.evaluate("!!document.getElementById('ar-button')"))
+
+        # WebXR DOM Overlay requirement: during an AR session only elements
+        # INSIDE <model-viewer> stay visible on top of the camera feed, so the
+        # info panel + quiz banner must be descendants of the viewer and have
+        # pointer-events re-enabled inside its default slot.
+        overlay = page.evaluate("""
+            () => {
+                const v = document.getElementById('viewer');
+                const p = document.getElementById('info-panel');
+                const q = document.getElementById('quiz-banner');
+                return {
+                    panelInside: v.contains(p),
+                    quizInside: v.contains(q),
+                    panelPointer: getComputedStyle(p).pointerEvents,
+                    quizPointer: getComputedStyle(q).pointerEvents,
+                };
+            }
+        """)
+        check(f"info panel + quiz banner live inside model-viewer for AR DOM Overlay ({overlay})",
+              overlay["panelInside"] and overlay["quizInside"]
+              and overlay["panelPointer"] == "auto" and overlay["quizPointer"] == "auto")
         page.screenshot(path=os.path.join(SCREENSHOT_DIR, "m5_ar_overview.png"))
 
         page.click("button[slot='hotspot-stupa']")
