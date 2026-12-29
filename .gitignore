@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 out/
 .venv/
+# raw drop folder from the user (copies archived under data/ and docs/evidence/)
+Hasail deploy dan foto asli/

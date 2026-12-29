@@ -1,6 +1,6 @@
 {
   "device": "Samsung Galaxy A50 (SM-A505F)",
-  "note": "10 photos only: backlit room lighting; 9 portrait + 1 landscape; white desk background; WhatsApp stripped EXIF.",
+  "note": "10 WhatsApp photos (6 portrait, 4 landscape; EXIF stripped by WhatsApp); backlit room lighting, white desk background. 11 full-resolution originals (4032x3024, EXIF intact) kept in data/lab1_stevia_original/.",
   "capture_count": 10,
   "images": [
     {
@@ -8,73 +8,267 @@
       "width": 1200,
       "height": 1600,
       "orientation": "portrait",
-      "exif_tags": 0
+      "exif_tags": 0,
+      "make": null,
+      "model": null,
+      "focal_length_mm": null,
+      "focal_35mm_equiv_mm": null,
+      "exif_orientation": null
     },
     {
       "file": "stevia_02.jpeg",
       "width": 1200,
       "height": 1600,
       "orientation": "portrait",
-      "exif_tags": 0
+      "exif_tags": 0,
+      "make": null,
+      "model": null,
+      "focal_length_mm": null,
+      "focal_35mm_equiv_mm": null,
+      "exif_orientation": null
     },
     {
       "file": "stevia_03.jpeg",
       "width": 1200,
       "height": 1600,
       "orientation": "portrait",
-      "exif_tags": 0
+      "exif_tags": 0,
+      "make": null,
+      "model": null,
+      "focal_length_mm": null,
+      "focal_35mm_equiv_mm": null,
+      "exif_orientation": null
     },
     {
       "file": "stevia_04.jpeg",
       "width": 1600,
       "height": 1200,
       "orientation": "landscape",
-      "exif_tags": 0
+      "exif_tags": 0,
+      "make": null,
+      "model": null,
+      "focal_length_mm": null,
+      "focal_35mm_equiv_mm": null,
+      "exif_orientation": null
     },
     {
       "file": "stevia_05.jpeg",
       "width": 1200,
       "height": 1600,
       "orientation": "portrait",
-      "exif_tags": 0
+      "exif_tags": 0,
+      "make": null,
+      "model": null,
+      "focal_length_mm": null,
+      "focal_35mm_equiv_mm": null,
+      "exif_orientation": null
     },
     {
       "file": "stevia_06.jpeg",
       "width": 1600,
       "height": 1200,
       "orientation": "landscape",
-      "exif_tags": 0
+      "exif_tags": 0,
+      "make": null,
+      "model": null,
+      "focal_length_mm": null,
+      "focal_35mm_equiv_mm": null,
+      "exif_orientation": null
     },
     {
       "file": "stevia_07.jpeg",
       "width": 1600,
       "height": 1200,
       "orientation": "landscape",
-      "exif_tags": 0
+      "exif_tags": 0,
+      "make": null,
+      "model": null,
+      "focal_length_mm": null,
+      "focal_35mm_equiv_mm": null,
+      "exif_orientation": null
     },
     {
       "file": "stevia_08.jpeg",
       "width": 1600,
       "height": 1200,
       "orientation": "landscape",
-      "exif_tags": 0
+      "exif_tags": 0,
+      "make": null,
+      "model": null,
+      "focal_length_mm": null,
+      "focal_35mm_equiv_mm": null,
+      "exif_orientation": null
     },
     {
       "file": "stevia_09.jpeg",
       "width": 1200,
       "height": 1600,
       "orientation": "portrait",
-      "exif_tags": 0
+      "exif_tags": 0,
+      "make": null,
+      "model": null,
+      "focal_length_mm": null,
+      "focal_35mm_equiv_mm": null,
+      "exif_orientation": null
     },
     {
       "file": "stevia_10.jpeg",
       "width": 1200,
       "height": 1600,
       "orientation": "portrait",
-      "exif_tags": 0
+      "exif_tags": 0,
+      "make": null,
+      "model": null,
+      "focal_length_mm": null,
+      "focal_35mm_equiv_mm": null,
+      "exif_orientation": null
     }
   ],
-  "camera_estimate": {
+  "originals_count": 11,
+  "originals_exif": {
+    "verified": true,
+    "make": "samsung",
+    "model": "SM-A505F",
+    "focal_length_mm": 3.93,
+    "focal_35mm_equiv_mm": 26.0,
+    "width": 4032,
+    "height": 3024,
+    "files": [
+      {
+        "file": "20261229_104645.jpg",
+        "width": 4032,
+        "height": 3024,
+        "orientation": "landscape",
+        "exif_tags": 10,
+        "make": "samsung",
+        "model": "SM-A505F",
+        "focal_length_mm": 3.93,
+        "focal_35mm_equiv_mm": 26.0,
+        "exif_orientation": 6.0
+      },
+      {
+        "file": "20261229_104659.jpg",
+        "width": 4032,
+        "height": 3024,
+        "orientation": "landscape",
+        "exif_tags": 12,
+        "make": "samsung",
+        "model": "SM-A505F",
+        "focal_length_mm": 3.93,
+        "focal_35mm_equiv_mm": 26.0,
+        "exif_orientation": 8.0
+      },
+      {
+        "file": "20261229_104705.jpg",
+        "width": 4032,
+        "height": 3024,
+        "orientation": "landscape",
+        "exif_tags": 12,
+        "make": "samsung",
+        "model": "SM-A505F",
+        "focal_length_mm": 3.93,
+        "focal_35mm_equiv_mm": 26.0,
+        "exif_orientation": 8.0
+      },
+      {
+        "file": "20261229_104712.jpg",
+        "width": 4032,
+        "height": 3024,
+        "orientation": "landscape",
+        "exif_tags": 10,
+        "make": "samsung",
+        "model": "SM-A505F",
+        "focal_length_mm": 3.93,
+        "focal_35mm_equiv_mm": 26.0,
+        "exif_orientation": 8.0
+      },
+      {
+        "file": "20261229_104715.jpg",
+        "width": 4032,
+        "height": 3024,
+        "orientation": "landscape",
+        "exif_tags": 10,
+        "make": "samsung",
+        "model": "SM-A505F",
+        "focal_length_mm": 3.93,
+        "focal_35mm_equiv_mm": 26.0,
+        "exif_orientation": 3.0
+      },
+      {
+        "file": "20261229_104719.jpg",
+        "width": 4032,
+        "height": 3024,
+        "orientation": "landscape",
+        "exif_tags": 10,
+        "make": "samsung",
+        "model": "SM-A505F",
+        "focal_length_mm": 3.93,
+        "focal_35mm_equiv_mm": 26.0,
+        "exif_orientation": 3.0
+      },
+      {
+        "file": "20261229_104721.jpg",
+        "width": 4032,
+        "height": 3024,
+        "orientation": "landscape",
+        "exif_tags": 10,
+        "make": "samsung",
+        "model": "SM-A505F",
+        "focal_length_mm": 3.93,
+        "focal_35mm_equiv_mm": 26.0,
+        "exif_orientation": 3.0
+      },
+      {
+        "file": "20261229_104724.jpg",
+        "width": 4032,
+        "height": 3024,
+        "orientation": "landscape",
+        "exif_tags": 10,
+        "make": "samsung",
+        "model": "SM-A505F",
+        "focal_length_mm": 3.93,
+        "focal_35mm_equiv_mm": 26.0,
+        "exif_orientation": 3.0
+      },
+      {
+        "file": "20261229_104727.jpg",
+        "width": 4032,
+        "height": 3024,
+        "orientation": "landscape",
+        "exif_tags": 10,
+        "make": "samsung",
+        "model": "SM-A505F",
+        "focal_length_mm": 3.93,
+        "focal_35mm_equiv_mm": 26.0,
+        "exif_orientation": 3.0
+      },
+      {
+        "file": "20261229_104734.jpg",
+        "width": 4032,
+        "height": 3024,
+        "orientation": "landscape",
+        "exif_tags": 10,
+        "make": "samsung",
+        "model": "SM-A505F",
+        "focal_length_mm": 3.93,
+        "focal_35mm_equiv_mm": 26.0,
+        "exif_orientation": 6.0
+      },
+      {
+        "file": "20261229_104741.jpg",
+        "width": 4032,
+        "height": 3024,
+        "orientation": "landscape",
+        "exif_tags": 12,
+        "make": "samsung",
+        "model": "SM-A505F",
+        "focal_length_mm": 3.93,
+        "focal_35mm_equiv_mm": 26.0,
+        "exif_orientation": 6.0
+      }
+    ]
+  },
+  "camera": {
     "focal_35mm_equiv_mm": 26.0,
     "full_frame_diagonal_mm": 43.266615305567875,
     "focal_px": 1201.8504,
@@ -82,7 +276,8 @@
       600.0,
       800.0
     ],
-    "_todo": "TODO VERIFIKASI 26 mm equivalent against original EXIF on phone"
+    "original_focal_px": 3028.6631,
+    "verified_from_exif": true
   },
   "by_hand_ray": {
     "image": "stevia_02.jpeg",
