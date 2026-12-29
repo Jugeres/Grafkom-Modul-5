@@ -33,6 +33,18 @@ _TIERS = [
 ]
 SCENE_SIGMA = 15.0  # opaque enough that a handful of samples suffices
 
+# Lab 2 original scene extension: a small three-tier side shrine (candi
+# perwara / stupa kecil) sitting on the corner of the main candi's base
+# terrace, outside the tier-2 footprint (|x|,|z| <= 0.65) and inside the
+# base footprint (<= 0.90). Warm terracotta-to-gold colours so it is
+# visually distinct from the main grey-stone candi.
+_SIDE_SHRINE_TIERS = [
+    # (cx, cz, half_xz, y_lo, y_hi, color)
+    (0.78, 0.78, 0.11, -0.60, -0.46, (0.72, 0.48, 0.28)),
+    (0.78, 0.78, 0.08, -0.46, -0.34, (0.80, 0.56, 0.30)),
+    (0.78, 0.78, 0.05, -0.34, -0.16, (0.86, 0.70, 0.24)),
+]
+
 
 def scene_density_color(points: np.ndarray):
     """points: (..., 3). Returns (sigma, color) arrays, sigma: (...,),
@@ -42,6 +54,16 @@ def scene_density_color(points: np.ndarray):
     color = np.zeros(points.shape[:-1] + (3,))
     for hx, hz, ylo, yhi, c in _TIERS:
         inside = (np.abs(x) <= hx) & (np.abs(z) <= hz) & (y >= ylo) & (y <= yhi)
+        sigma = np.where(inside, SCENE_SIGMA, sigma)
+        for k in range(3):
+            color[..., k] = np.where(inside, c[k], color[..., k])
+    for cx, cz, half, ylo, yhi, c in _SIDE_SHRINE_TIERS:
+        inside = (
+            (np.abs(x - cx) <= half)
+            & (np.abs(z - cz) <= half)
+            & (y >= ylo)
+            & (y <= yhi)
+        )
         sigma = np.where(inside, SCENE_SIGMA, sigma)
         for k in range(3):
             color[..., k] = np.where(inside, c[k], color[..., k])
