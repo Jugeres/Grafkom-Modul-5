@@ -1,163 +1,228 @@
-# Module 5 -- AI Graphics: NeRF, World Models & AR (reference repo)
+# Module 5 — AI Graphics: NeRF, World Models & AR (Candi Siwa / Stevia capture)
 
-Course: *Grafika Komputer / Computer Graphics* (`25MP7716G030`), S1 Informatika
-semester 5. Companion to `../../Module5_EN.tex`. **Integrates Modules 1-4 and
-is the capstone dry run.**
+Course: *Grafika Komputer / Computer Graphics* (`25MP7716G030`), S1 Informatika semester 5.
+This is the Module 5 starter repo extended with Afzal's Lab 1–3 work:
+a **10-photo Stevia-bottle capture** + Samsung Galaxy A50 pinhole ray,
+a **from-scratch NumPy differentiable renderer** (extended scene, gradient
+verification, pitfall experiment), and an **AR web app of Candi Siwa
+(Prambanan)** built from the student's own Module 3/4 OBJ.
 
-**Rule:** the pinhole ray generator, the volume-rendering compositing
-formula, and a full differentiable-rendering training loop are **NumPy
-only** (no PyTorch/JAX/autograd -- the backward pass is hand-derived and
-checked against finite differences in `tests.py`). The **AR app**
-(`ar_app/`) is a real, deployable static web page (`<model-viewer>` +
-vanilla JS) -- open it in a browser and it works; on a phone, "View in your
-space" launches a real AR session.
+**Rule preserved:** the pinhole ray generator, the volume-rendering compositing
+formula, and the full differentiable-rendering training loop are **NumPy only**
+(no PyTorch/JAX/autograd — the backward pass is hand-derived and checked
+against finite differences in `tests.py`). The AR app (`ar_app/`) is a real,
+deployable static web page (`<model-viewer>` + vanilla JS).
+
+---
 
 ## Quick start
 
-```bash
-cd code/Module5
-python -m pip install -r requirements.txt
-python ray_generator.py             # E1: pinhole ray through pixel (400,240)
-python volume_render.py             # E2: composite 3 samples -> 1 pixel
-python capture.py                   # writes data/pusaka_capture/ (8 synthetic views)
-python fit_nerf_toy.py              # trains a voxel grid on the capture; novel-view PSNR
-python nerf_bug.py                  # diagnose-and-fix: 2 clustered views vs 8 spread views
-python tests.py                     # -> ALL CHECKS PASSED (17 ok), ~10 s
+```powershell
+# from repo root, using the project venv (Windows PowerShell)
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 
+# Lab 1: capture manifest + by-hand pinhole ray on Samsung A50 photos
+.venv\Scripts\python.exe lab1_pinhole.py
+
+# Running examples (E1, E2)
+.venv\Scripts\python.exe ray_generator.py
+.venv\Scripts\python.exe volume_render.py
+
+# Lab 2: deterministic capture -> train -> view-coverage diagnose & fix -> tests
+.venv\Scripts\python.exe capture.py
+.venv\Scripts\python.exe fit_nerf_toy.py
+.venv\Scripts\python.exe nerf_bug.py
+.venv\Scripts\python.exe tests.py
+.venv\Scripts\python.exe break_gradient_demo.py
+.venv\Scripts\python.exe experiment_pitfalls.py
+
+# Lab 3: build the Candi Siwa GLB + hotspots, serve the AR app
 cd ar_app
-python make_temple_glb.py           # writes assets/pusaka_temple.glb + hotspots.json
-python -m http.server 8743          # serve the app (needed for the hotspots.json fetch)
-# open http://localhost:8743/index.html in a browser -- or on a phone on the
-# same network, open http://<your-computer-ip>:8743/index.html and tap
-# "View in your space" for real AR.
+..\.venv\Scripts\python.exe make_siwa_glb.py
+..\.venv\Scripts\python.exe -m http.server 8743
+# open http://localhost:8743/index.html in a browser (serve over http, not file://)
 
-# optional, heavier: automated headless-browser verification (see below)
-pip install playwright && python -m playwright install chromium
-python verify_ar_app.py             # -> ALL CHECKS PASSED (10 ok)
+# optional automated headless-browser verification
+..\.venv\Scripts\python.exe -m pip install playwright
+..\.venv\Scripts\python.exe -m playwright install chromium
+..\.venv\Scripts\python.exe verify_ar_app.py    # -> ALL CHECKS PASSED (14 ok)
 ```
+
+---
+
+## Lab 1 — Capture & by-hand pinhole ray
+
+- **Capture:** 10 photos of a 15 ml Stevia bottle, copied to
+  `data/lab1_stevia_capture/stevia_01.jpeg` … `stevia_10.jpeg`
+  (6 portrait 1200×1600, 4 landscape 1600×1200).
+- **Documented limitation:** only 10 photos were used (module suggests 15–30);
+  room lighting was backlit, the background is a plain white desk, and
+  WhatsApp stripped **all EXIF metadata** (`exif_tags=0` on every file).
+- **Phone:** Samsung Galaxy A50 (SM-A505F), main rear camera 26 mm
+  35mm-equivalent (`# TODO VERIFIKASI` against original gallery EXIF, since
+  WhatsApp removed it).
+- **Pinhole estimate (`lab1_pinhole.py`):** on `stevia_02.jpeg` (1200×1600,
+  diagonal 2000 px), `f_px = 26 / 43.2666 * 2000 = 1201.85 px`, principal point
+  `(600, 800)`, chosen pixel `(800, 950)`:
+  - unnormalised camera-space ray: `(0.1664, -0.1248, -1.0000)`
+  - normalised ray: `(0.1629, -0.1222, -0.9790)` (unit length)
+- Full manifest: `data/lab1_stevia_capture/capture_manifest.json`.
+
+---
+
+## Lab 2 — From-scratch renderer, gradient checks & pitfall experiment
+
+### Original scene extension (`nerf_toy.py`)
+Added `_SIDE_SHRINE_TIERS`: a small **three-tier side shrine (candi perwara /
+stupa kecil)** with warm terracotta→gold colours, sitting on the corner of the
+main candi's base terrace at `(x, z) = (0.78, 0.78)`, outside the tier-2
+footprint and inside the base footprint. `capture.py` regenerated the 8-view
+ring capture; `fit_nerf_toy.py` retrained the 12³ voxel grid:
+
+| Metric | Result |
+|---|---|
+| Training MSE (iter 0 → 799) | `0.13648 → 0.00963` |
+| Mean training-view PSNR | **20.43 dB** |
+| Held-out novel view (22.5°) PSNR | **14.32 dB** |
+
+### Gradient verification & "break it on purpose"
+- `tests.py`: **ALL CHECKS PASSED (17 ok)**; analytic vs finite-difference
+  gradient `max|err| = 4.89e-11` (threshold `1e-6`).
+- `break_gradient_demo.py`: deliberately drops the suffix/background term
+  from `backward_grid` — the same finite-difference check then fails loudly
+  with `max|err| = 1.91e-01`. Confirms the test has teeth.
+
+### Diagnose-and-fix: view coverage (`nerf_bug.py`, novel view 190°)
+| Model | Mean training-view PSNR | Held-out novel-view PSNR |
+|---|---|---|
+| BUGGY — 2 views `[0, 20]` deg (20° baseline) | 20.81 dB (fits what it saw) | **9.34 dB** (floaters/collapse) |
+| FIXED — 8 views spread 45° around full ring | 19.30 dB | **11.99 dB** |
+| Improvement | | **+2.65 dB** |
+
+Training-view PSNR alone would not reveal the bug: the 2-view grid actually
+fits its own two photos slightly better (`20.81` vs `19.30` dB); only the
+held-out novel view exposes the failure.
+
+### Pitfall experiment 12.1 — crushed gradient from negative `sigma_raw` init
+`experiment_pitfalls.py` trains the same 12³ grid (8 views, lr=100, 300 iters)
+with different initial `sigma_raw` values; plot saved to
+`out/pitfall_sigma_init.png`:
+
+| Initial `sigma_raw` | Training MSE (iter 0 → final) |
+|---|---|
+| -5.0 (crushed: `sigmoid(-5) ≈ 0.0067`) | `0.10946 → 0.05917` |
+| -2.0 | `0.06981 → 0.02055` |
+| **0.0 (neutral, used by VoxelGrid)** | `0.13648 → 0.01697` |
+| +2.0 | `0.15197 → 0.02485` |
+
+Starting at `-5.0` visibly stalls convergence relative to the neutral `0.0`
+start, confirming the pitfall numerically.
+
+---
+
+## Lab 3 — Pusaka3D: Candi Siwa Prambanan AR Explainer
+
+- **Model:** `ar_app/assets/candi_siwa.glb` (49.3 KB, 594 triangles, 409 source
+  vertices) converted from the student's own `mymodel (1).obj` — *Candi Siwa
+  (Prambanan) low-poly blockout* (header: 1 unit = 30.92 m, real size 47 m tall
+  × 34 m wide). Scaled to a **0.50 m tabletop miniature** (`ar-scale="fixed"`,
+  `ar-placement="floor"`), preserving proportions: 0.50 m tall × 0.447 m wide.
+- **Materials (flat-shaded, 4 height groups):** `kaki_candi`,
+  `tubuh_candi`, `atap_bertingkat`, `ratna_puncak` (gold finial).
+- **5 hotspots (`ar_app/assets/hotspots.json`, bilingual EN/ID):**
+  1. `base` — Kaki Candi (Bhurloka)
+  2. `penampil` — Tangga & Penampil
+  3. `body` — Tubuh Candi / Garbhagriha (Bhuvarloka)
+  4. `roof` — Atap Bertingkat (Svarloka)
+  5. `stupa` — Ratna Puncak (crown finial, apex)
+- **Provenance / licence:**
+  `Asset provenance: ar_app/assets/candi_siwa.glb + hotspots.json — converted by ar_app/make_siwa_glb.py from mymodel (1).obj (Candi Siwa Prambanan low-poly blockout authored by Afzal for Module 3/4 coursework); no third-party/downloaded model or texture; educational text based on UNESCO World Heritage Centre, Prambanan Temple Compounds (whc.unesco.org/en/list/642/).`
+- **Occlusion decision-with-prediction (Lab 3 poin 2):**
+  - *Prediction before testing:* the `penampil` hotspot would be hardest to
+    keep unoccluded, because it sits on a recessed front (+z) face beneath the
+    overhanging tiered roof; rotating the camera away from the front/side
+    should dim it first.
+  - *Test (headless Chromium, default orbit `35deg 72deg 0.95m` vs rear
+    `215deg` vs side `125deg`):* at default orbit **all 5 hotspots are fully
+    visible** (opacity 1.0). At `215deg` the four face-mounted hotspots
+    (`base`, `penampil`, `body`, `roof`) drop to opacity 0.25 while the
+    upward-facing apex `stupa` stays at 1.0; at `125deg` only `body` (+x face)
+    and `stupa` stay visible.
+  - *Reconciliation:* the prediction was partly right — `penampil` is indeed
+    dimmed from the rear/side — but at the default front view it is **not**
+    occluded by the roof; the dominant factor is which way each hotspot's
+    surface normal faces. Because hotspots are only placed on the +z/+x faces,
+    rear views dim them all except the apex.
+- **App fixes/changes:** updated `ar_app/index.html` (title, `candi_siwa.glb`,
+  0.50 m camera orbit, provenance footer); fixed `ar_app/app.js` so the
+  language toggle re-renders an open info panel immediately (starter only
+  updated the quiz target) and updates hotspot `aria-label`s; updated
+  `ar_app/verify_ar_app.py` (14 checks incl. occlusion).
+- **Automated verification:** `python verify_ar_app.py` → **ALL CHECKS PASSED
+  (14 ok)**. Screenshots in `ar_app/screenshots/`:
+  `m5_ar_overview.png`, `m5_ar_infopanel_en.png`, `m5_ar_infopanel_id.png`,
+  `m5_ar_quizmode.png`.
+- **Physical AR test (TODO):** not yet tested on a physical phone. Next steps:
+  publish `ar_app/` to **GitHub Pages** (HTTPS is required for WebXR / Scene
+  Viewer on Android), then open the URL on the Samsung Galaxy A50 (Chrome),
+  tap *View in your space (AR)*, and record the device/browser result here.
+
+> Legacy starter files `ar_app/make_temple_glb.py` and
+> `ar_app/assets/pusaka_temple.glb` are kept for reference but are **not**
+> used by the current app.
+
+---
 
 ## Unit table
 
-| File | Job | Reproduces |
-|---|---|---|
-| `ray_generator.py` | pinhole camera: pixel -> camera-space ray direction, and a batched `generate_rays()` | Running example E1 |
-| `volume_render.py` | density -> alpha, front-to-back compositing along a ray | Running example E2 |
-| `nerf_toy.py` | the toy differentiable renderer: an analytic ground-truth scene, a look-at camera, a learnable `VoxelGrid` (nearest-voxel lookup, softplus/sigmoid activations), its **hand-derived analytic backward pass**, and a training loop | Case Study's from-scratch "mini-NeRF" |
-| `capture.py` | deterministic 8-view ring capture of the toy scene (COLMAP-style `poses.json` + PPM images) | Case Study input |
-| `fit_nerf_toy.py` | trains the grid on the capture; reports train/novel-view PSNR; writes comparison PPMs | Case Study evidence |
-| `nerf_bug.py` | diagnose-and-fix: 2 clustered views vs 8 spread views, same novel view, PSNR gap | Lab 2 diagnose-and-fix |
-| `tests.py` | E1-E2 + an analytic-vs-finite-difference gradient check + the view-coverage regression | MASTER Sec 11.2 |
-| `ar_app/make_temple_glb.py` | procedurally builds `pusaka_temple.glb` (6 primitives, flat-shaded, no texture) + `hotspots.json` (5 bilingual educational hotspots) | AR app model + content |
-| `ar_app/index.html`, `app.js`, `style.css` | the **Pusaka3D AR Explainer**: `<model-viewer>` + AR button + tap-to-learn hotspots + a quiz mode + EN/ID toggle | Lab 3 "ship" deliverable |
-| `ar_app/verify_ar_app.py` | headless-Chromium (Playwright) end-to-end check of the app, screenshots included | automated AR-app verification |
+| File | Job |
+|---|---|
+| `lab1_pinhole.py` | Lab 1 capture manifest + Samsung A50 focal-length estimate and pinhole ray |
+| `ray_generator.py` | pinhole camera: pixel → camera-space ray direction; batched `generate_rays()` |
+| `volume_render.py` | density → alpha, front-to-back compositing along a ray |
+| `nerf_toy.py` | analytic scene (**+ Lab 2 three-tier side shrine**), look-at camera, learnable `VoxelGrid`, hand-derived `backward_grid()`, training loop |
+| `capture.py` | deterministic 8-view ring capture (PPM + `poses.json`) |
+| `fit_nerf_toy.py` | trains the grid; reports train/novel-view PSNR; writes comparison PPMs |
+| `nerf_bug.py` | diagnose-and-fix: 2 clustered views vs 8 spread views |
+| `break_gradient_demo.py` | "break it on purpose": drops suffix term, shows finite-difference fail |
+| `experiment_pitfalls.py` | §12.1 crushed-gradient plot for `sigma_raw` init values |
+| `tests.py` | E1–E2 + analytic-vs-finite-difference gradient check + view-coverage regression |
+| `ar_app/make_siwa_glb.py` | builds `candi_siwa.glb` (0.50 m, 4 materials) + bilingual `hotspots.json` from `mymodel (1).obj` |
+| `ar_app/index.html`, `app.js`, `style.css` | Pusaka3D Candi Siwa AR Explainer (`<model-viewer>` + hotspots + quiz + EN/ID) |
+| `ar_app/verify_ar_app.py` | headless Chromium (Playwright) end-to-end check incl. occlusion test |
 
-## What `python tests.py` asserts
+---
 
-- **E1** -- pixel `(400,240)`, `f=100`, principal point `(320,240)` ->
-  unnormalised camera-space direction `(0.8, 0, -1)`, normalised
-  `(0.625, 0, -0.781)`.
-- **E2** -- 3 samples (`alpha=0.5, 0.5, 1.0`; colours red/green/blue) composite
-  to weights `(0.5, 0.25, 0.25)` and final pixel colour `(0.5, 0.25, 0.25)`;
-  weights + background sum to exactly `1.0`.
-- **Analytic vs finite-difference gradient** -- `backward_grid()`'s hand-derived
-  gradient w.r.t. every probed voxel (density and colour) matches a
-  central-difference numerical gradient to `< 1e-6` (typically `~1e-11`).
-  This is the from-scratch code's *own* "match a reference" check, standing
-  in for matching an external autodiff library.
-- **View-coverage diagnose-and-fix** -- training a voxel grid on 8 views
-  spread around the full ring beats training on 2 views clustered `20 deg`
-  apart by `> 1 dB` PSNR on the *same* held-out novel view (typically
-  `+2.7 dB`), even though the 2-view grid fits its own (fewer) training
-  views about as well.
+## Known deviations / notes
 
-## Notes on fixes applied while verifying
+1. **No real phone capture / nerfstudio / COLMAP / GPU training on this host.**
+   Lab 1 uses 10 WhatsApp photos of a Stevia bottle (backlit, EXIF stripped);
+   Lab 2's reconstruction is the deterministic NumPy voxel-grid stand-in
+   (nearest-voxel lookup, not trilinear) on a synthetic 8-view ring of the
+   analytic candi+side-shrine scene. `nerfstudio`/`Instant-NGP` are the real
+   tools described in §10 of the module PDF, not run here.
+2. **Lab 1 photo limitation:** only 10 photos because of backlight; mixed
+   portrait/landscape orientations (6 portrait, 4 landscape); plain white
+   desk background; 26 mm equivalent not yet verified from original EXIF.
+3. **Lab 3 asset:** procedurally converted from the student's own low-poly OBJ
+   (`mymodel (1).obj`); flat-shaded; 0.50 m tabletop miniature. No external
+   marketplace/AI asset; educational content cites UNESCO World Heritage
+   Centre's Prambanan Temple Compounds page.
+4. **AR session on physical hardware** is still TODO (see above).
 
-- **`sigma_raw` initialised at `-5.0` (an "empty" starting scene) silently
-  stalled training.** `softplus'(x) = sigmoid(x)`, and `sigmoid(-5) ~ 0.0067`
-  -- the density gradient was crushed by that factor from the very first
-  step, so 300 iterations barely moved the loss (`0.1107 -> 0.1100`).
-  Re-initialising at `sigma_raw = 0` (density `ln 2`, a neutral "half-there"
-  start) fixed it immediately (loss `0.137 -> 0.009` over 800 iterations).
-  Kept as a named pitfall in `Module5_EN.tex` -- exactly the kind of "the
-  gradient exists in principle but is numerically dead" bug this course's
-  diagnose-and-fix doctrine is meant to catch.
-- **The first view-coverage comparison used the same novel angle
-  (`22.5 deg`) for both the 2-view and 8-view models** and found the
-  *2-view* model generalised *better* -- the opposite of the intended
-  lesson. Root cause: `22.5 deg` is only `2.5 deg` from the 2-view cluster's
-  second view (`20 deg`) -- an easy near-interpolation for that model -- while
-  it is a harder `22.5 deg` from the nearest of the 8 spread views. Fixed by
-  evaluating both models on a novel angle (`190 deg`) chosen to be far from
-  the clustered pair; the intended effect (spread views generalise better)
-  then appears consistently across several tested novel angles.
-- The analytic backward pass (`backward_grid`) was derived by hand from the
-  compositing formula and got the **suffix-sum term** right on the first
-  full implementation, confirmed immediately by the finite-difference check
-  in `tests.py` (`max err ~3e-11`) -- included here as the honest exception
-  to "here is what broke," since MASTER Sec 9.6 asks for this section either
-  way.
-
-## Known deviations from the course plan
-
-1. **No real phone capture / nerfstudio / COLMAP / GPU training on this
-   authoring host.** `data/pusaka_capture/` is a **deterministic synthetic
-   ring capture** (`capture.py`) of an analytic toy scene
-   (`nerf_toy.scene_density_color`), not real photographs, and the model
-   that reconstructs it is a **hand-rolled NumPy voxel grid** trained by
-   plain gradient descent with an **analytically hand-derived backward
-   pass**, not `nerfstudio`'s `nerfacto`/Instant-NGP (which need a CUDA GPU,
-   COLMAP, and real multi-view photographs). The real pipeline's commands
-   are given and explained in `Module5_EN.tex`'s Software section; the
-   toy pipeline here is the actually-run, actually-verified stand-in, in
-   the same spirit as Module 1/3's deterministic-generator substitutions.
-   A student's own phone capture through the real nerfstudio pipeline is
-   the graded, bring-your-own-input version.
-2. **Nearest-voxel lookup, not trilinear interpolation.** This keeps the
-   backward pass a simple scatter-add (`np.add.at`) into one voxel per
-   sample instead of a weighted scatter into 8 -- simple enough to
-   hand-derive and unit-test exactly, at the cost of a blockier
-   reconstruction than a real NeRF's positional-encoded MLP or a trilinear
-   voxel grid would give. Absolute PSNRs here (training views ~20 dB, novel
-   views ~10-14 dB) are toy-scale; the point is the *relative* comparison
-   in the diagnose-and-fix task, not photorealism.
-3. **The AR app's 3D model is procedurally generated** (`make_temple_glb.py`,
-   6 flat-coloured primitives), not downloaded from a marketplace or scanned
-   from a real building -- avoids any asset-licence ambiguity and keeps the
-   whole pipeline reproducible from source with no binary asset committed
-   beyond the small (~9 KB) generated `.glb`. A student's own free/CC0
-   asset or their own Module 3/4 model is a straightforward drop-in
-   (swap `assets/pusaka_temple.glb` and regenerate `hotspots.json` for the
-   new geometry).
-4. **The AR session itself (WebXR / Android Scene Viewer / iOS Quick Look)
-   was not tested on physical hardware** in this authoring session --
-   `verify_ar_app.py` (headless Chromium via Playwright) verifies everything
-   up to that handoff: the page loads, `<model-viewer>` parses and renders
-   the `.glb` in a real WebGL canvas, all 5 hotspots inject and respond to
-   taps with the correct bilingual text, and the "View in your space" button
-   is present. Before this module fully meets the MASTER Definition of Done,
-   open the hosted app on an actual Android phone (Chrome, triggers Scene
-   Viewer) and an iPhone (Safari, triggers Quick Look via a generated
-   `.usdz` -- see the note in `Module5_EN.tex`) and confirm the model
-   anchors to a real surface at a plausible scale. Record the device +
-   browser here.
-5. **Educational content is generic, not site-specific.** `hotspots.json`'s
-   text describes widely-documented Hindu-Buddhist candi cosmology (the
-   three-tier Bhurloka/Bhuvarloka/Svarloka structure; the finial as Mount
-   Meru) rather than claiming to describe any single named real temple --
-   deliberate, so the app cannot misrepresent a specific heritage site it
-   has never actually captured.
+---
 
 ## Verified
 
 | Item | Status | Date | Toolchain |
 |---|---|---|---|
-| `Module5_EN.tex` compiles | **yes** -- Tectonic 0.17.0, no overfull hbox > 2 pt, 27 pp | 2026-09-06 | Windows 11 |
-| `python tests.py` | **ALL CHECKS PASSED (17 ok)**, ~10 s | 2026-09-06 | Python 3.11.9, NumPy 2.2.4 |
-| `ray_generator.py` / `volume_render.py` / `capture.py` / `fit_nerf_toy.py` / `nerf_bug.py` | **run green**, transcripts in `Module5_EN.tex` are the actual output | 2026-09-06 | same |
-| Analytic vs finite-difference gradient | **max err ~3e-11** (well under the `1e-6` test threshold) | 2026-09-06 | same |
-| View-coverage diagnose-and-fix | **buggy (2 views) 9.30 dB vs fixed (8 views) 12.02 dB** on the same held-out novel view (`+2.71 dB`) | 2026-09-06 | same |
-| `ar_app/make_temple_glb.py` | **run green** -- `pusaka_temple.glb` (9.4 KB, 6 meshes/materials, round-trips through `pygltflib.load_binary`) + `hotspots.json` (5 hotspots) | 2026-09-06 | pygltflib 1.16.5 |
-| `ar_app/verify_ar_app.py` | **ALL CHECKS PASSED (10 ok)** in headless Chromium (Playwright): model loads and renders to a real WebGL canvas, 5 hotspots inject, tap opens the info panel, language toggle changes the text, quiz mode picks a target, zero JS errors | 2026-09-06 | Playwright 1.62.0, Chromium (headless shell), `--use-gl=swiftshader` |
-| `ar_app/` screenshots | `screenshots/m5_ar_overview.png`, `m5_ar_infopanel_en.png`, `m5_ar_infopanel_id.png`, `m5_ar_quizmode.png` -- real renders from the check above | 2026-09-06 | same |
-| `../../figures/make_figures_m5.py` | **run green** -- writes `m5_fig1_pinhole_ray.pdf`, `m5_fig2_volume_compositing.pdf`, `m5_fig3_view_coverage.pdf` (re-runs `nerf_bug.py`, ~10 s) | 2026-09-06 | same |
-| Real device AR session (WebXR/Scene Viewer/Quick Look) | **not yet tested on physical hardware** -- see "Known deviations" item 4 | -- | -- |
+| `lab1_pinhole.py` | run green: 10 photos, f_px=1201.85, ray `(0.1629, -0.1222, -0.9790)` | 2026-12-29 | Python 3.12.3, venv |
+| `capture.py` / `fit_nerf_toy.py` (side-shrine scene) | run green: train 20.43 dB, novel 14.32 dB, MSE `0.13648 → 0.00963` | 2026-12-29 | NumPy 2.6.0 |
+| `tests.py` | **ALL CHECKS PASSED (17 ok)**; gradient `4.89e-11`; coverage gap `+2.65 dB` | 2026-12-29 | same |
+| `break_gradient_demo.py` | fails as intended: `max|err| = 1.91e-01` (threshold `1e-6`) | 2026-12-29 | same |
+| `nerf_bug.py` | buggy novel 9.34 dB vs fixed 11.99 dB (`+2.65 dB`) | 2026-12-29 | same |
+| `experiment_pitfalls.py` | run green; final MSE: `-5.0 → 0.05917`, `0.0 → 0.01697`; plot in `out/` | 2026-12-29 | NumPy 2.6.0, matplotlib 3.11.2 |
+| `ar_app/make_siwa_glb.py` | run green: `candi_siwa.glb` 49.3 KB, 594 tris, 4 materials; 5 hotspots; 0.50 m tall | 2026-12-29 | pygltflib 1.16.5 |
+| `ar_app/verify_ar_app.py` | **ALL CHECKS PASSED (14 ok)** in headless Chromium; occlusion check included | 2026-12-29 | Playwright 1.66.1 |
+| Real device AR session | **not yet tested** — publish to GitHub Pages and test on Samsung A50 | — | — |
